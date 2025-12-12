@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// This schema defines the core database entities
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------
+// ENUMS
+// ----------------------------------------------------
+enum Role {
+  FARMER
+  SUPPLIER
+  AGENT
+  ADMIN
+}
+
+// ----------------------------------------------------
+// USER MODEL
+// ----------------------------------------------------
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  password  String
+  role      Role
+  createdAt DateTime @default(now())
+
+  // Relations
+  batches       Batch[]
+  inspections   Inspection[] @relation("AgentInspections")
+  verifications Verification[]
+  audits        Audit[]
+}
+
+// ----------------------------------------------------
+// BATCH MODEL
+// ----------------------------------------------------
+model Batch {
+  id                 String   @id @default(uuid())
+  supplierId         String
+  variety            String
+  quantity           Int
+  batchCode          String   @unique
+  qrCode             String   @unique   // Used for scanning
+  verificationStatus String   @default("pending")
+  createdAt          DateTime @default(now())
+
+  // Relations
+  supplier     User         @relation(fields: [supplierId], references: [id])
+  inspections  Inspection[]
+  verifications Verification[]
+}
+
+// ----------------------------------------------------
+// INSPECTION MODEL
+// ----------------------------------------------------
+model Inspection {
+  id        String   @id @default(uuid())
+  batchId   String
+  agentId   String
+  notes     String?
+  photoUrl  String?
+  status    String   @default("PENDING") // APPROVED / REJECTED
+  createdAt DateTime @default(now())
+
+  // Relations
+  batch Batch @relation(fields: [batchId], references: [id])
+  agent User  @relation("AgentInspections", fields: [agentId], references: [id])
+}
+
+// ----------------------------------------------------
+// VERIFICATION MODEL
+// ----------------------------------------------------
+model Verification {
+  id        String   @id @default(uuid())
+  userId    String
+  batchId   String
+  method    String   // QR, MANUAL, SMS
+  timestamp DateTime @default(now())
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id])
+  batch Batch @relation(fields: [batchId], references: [id])
+}
+
+// ----------------------------------------------------
+// AUDIT LOG MODEL
+// ----------------------------------------------------
+model Audit {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  details   Json?
+  timestamp DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+}

@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fix html5-qrcode scanning box layout */
+#qr-reader__scan_region {
+  border: 2px solid #00ff00 !important;
+  width: 250px !important;
+  height: 250px !important;
+  margin: auto;
+}
+
+#qr-reader__dashboard_section {
+  display: none !important;
+  /* hides default buttons */
+}
+
+:root {
+  --brand-green: #16a34a;
+  --brand-green-light: #22c55e;
+  --muted: #6b7280;
+  --bg: #f8fafc;
+  --text-dark: #111827;
+  --text-light: #ffffff;
+
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  background-color: var(--bg);
+  color: var(--text-dark);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text-dark);
+}
+
+a {
+  color: var(--brand-green);
+}
+
+a:hover {
+  color: var(--brand-green-light);
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Optional: UI helper classes */
+.page-container {
+  max-width: 420px;
+  margin: auto;
+  padding: 1.5rem;
+}
